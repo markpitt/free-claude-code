@@ -14,7 +14,7 @@ Use Claude Code CLI, VS Code, JetBrains ACP, or chat bots through your own Anthr
 
 Free Claude Code routes Anthropic Messages API traffic from Claude Code to NVIDIA NIM, OpenRouter, DeepSeek, LM Studio, llama.cpp, or Ollama. It keeps Claude Code's client-side protocol stable while letting you choose free, paid, or local models.
 
-[Quick Start](#quick-start) · [Providers](#choose-a-provider) · [Clients](#connect-claude-code) · [Troubleshooting](#troubleshooting) · [Development](#development)
+[Quick Start](#quick-start) · [Docker](#docker) · [Providers](#choose-a-provider) · [Clients](#connect-claude-code) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 </div>
 
@@ -120,6 +120,55 @@ Bash:
 
 ```bash
 ANTHROPIC_AUTH_TOKEN="freecc" ANTHROPIC_BASE_URL="http://localhost:8082" claude
+```
+
+## Docker
+
+Docker is the fastest way to run the proxy without installing Python or uv on the host.
+
+### Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/) with the Compose plugin (v2.20+).
+- A configured `.env` file (see [Quick Start](#quick-start) step 2).
+
+### Build And Start
+
+```bash
+cp .env.example .env
+# Edit .env and set at least one provider key and MODEL
+docker compose up --build
+```
+
+The image is built locally. On first run, Docker caches the dependency layer; subsequent rebuilds after source-only changes are fast.
+
+### Connect Claude Code
+
+The proxy listens on port `8082` by default. Point Claude Code at the container the same way as a local install:
+
+```bash
+ANTHROPIC_AUTH_TOKEN="freecc" ANTHROPIC_BASE_URL="http://localhost:8082" claude
+```
+
+### Configuration
+
+All proxy settings come from `.env`. The compose stack mounts it automatically via `env_file`. Port, auth token, model routing, rate limits, and provider keys all work identically to the non-Docker setup.
+
+To change the port:
+
+```bash
+PORT=9090 docker compose up
+```
+
+Server logs are written to `./logs/server.log` on the host (mounted from `/app/logs` inside the container).
+
+### Local Providers
+
+For local providers such as Ollama, LM Studio, or llama.cpp, set the base URL to `host.docker.internal` instead of `localhost` so the container can reach services on the host:
+
+```dotenv
+OLLAMA_BASE_URL="http://host.docker.internal:11434"
+LM_STUDIO_BASE_URL="http://host.docker.internal:1234/v1"
+LLAMACPP_BASE_URL="http://host.docker.internal:8080/v1"
 ```
 
 ## Choose A Provider
