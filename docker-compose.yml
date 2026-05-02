@@ -1,0 +1,26 @@
+services:
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8082}:${PORT:-8082}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Override individual variables here, or set them all in .env.
+      # Copy .env.example to .env and fill in your API keys before starting.
+      PORT: ${PORT:-8082}
+      # Write logs into the mounted volume so they survive container restarts.
+      LOG_FILE: /app/logs/server.log
+    volumes:
+      # Persist server logs outside the container
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${PORT:-8082}/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s

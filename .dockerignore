@@ -1,0 +1,41 @@
+# Version control
+.git
+.gitignore
+
+# Python caches
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.ruff_cache
+.coverage
+.mypy_cache
+
+# Virtual environments
+.venv
+
+# Runtime artefacts
+.env
+server.log
+debug-*.log
+logs/
+agent_workspace/
+llama_cache/
+.smoke-results
+
+# Editor / IDE
+.claude
+.cursor
+.serena
+.vscode
+*.swp
+*.swo
+
+# Docker files (no need to copy into image)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Dev-only
+tests/
+smoke/
